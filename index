@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080706">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Casa Ritual — Jornada Capilar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #080706;
+    --bg2: #0f0e0c;
+    --bg3: #181614;
+    --gold: #C9A96E;
+    --gold2: #E8C98A;
+    --gold-dim: rgba(201,169,110,0.15);
+    --gold-line: rgba(201,169,110,0.3);
+    --white: #F5F0E8;
+    --white-dim: rgba(245,240,232,0.55);
+    --white-faint: rgba(245,240,232,0.12);
+    --border: rgba(201,169,110,0.18);
+    --font-display: 'Cormorant Garamond', serif;
+    --font-sans: 'Montserrat', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    height: 100%; width: 100%;
+    background: var(--bg);
+    color: var(--white);
+    font-family: var(--font-sans);
+    overflow: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ── App shell ── */
+  #app {
+    position: fixed; inset: 0;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+
+  /* ── Grain overlay ── */
+  #app::before {
+    content: '';
+    position: fixed; inset: 0; z-index: 100;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; opacity: 0.6;
+  }
+
+  /* ── Screens ── */
+  .screen {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity 0.6s cubic-bezier(0.4,0,0.2,1);
+    overflow-y: auto; overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+  .screen.active {
+    opacity: 1; pointer-events: all;
+  }
+
+  /* ── Gold line decorative ── */
+  .gold-rule {
+    width: 40px; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+    margin: 0 auto;
+  }
+
+  /* ═══════════════════════════════════════
+     SCREEN 0 — SPLASH
+  ═══════════════════════════════════════ */
+  #s-splash {
+    background: var(--bg);
+    align-items: center; justify-content: center;
+    text-align: center; gap: 0;
+  }
+
+  .splash-bg {
+    position: absolute; inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 50% 100%, rgba(201,169,110,0.07) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 30% at 20% 20%, rgba(201,169,110,0.04) 0%, transparent 60%);
+  }
+
+  .splash-content {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column;
+    align-items: center; gap: 0;
+    padding: 0 32px;
+    animation: fadeUp 1.2s cubic-bezier(0.4,0,0.2,1) both;
+  }
+
+  .splash-roman {
+    font-family: var(--font-display);
+    font-size: 11px; font-weight: 300; letter-spacing: .3em;
+    color: var(--gold); text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .splash-logo {
+    font-family: var(--font-display);
+    font-size: clamp(48px, 12vw, 72px);
+    font-weight: 300; line-height: 1;
+    letter-spacing: .05em;
+    color: var(--white);
+    margin-bottom: 6px;
+  }
+
+  .splash-logo em {
+    font-style: italic; color: var(--gold);
+  }
+
+  .splash-sub {
+    font-family: var(--font-display);
+    font-size: 13px; font-weight: 300; font-style: italic;
+    color: var(--white-dim); letter-spacing: .12em;
+    margin-bottom: 48px;
+  }
+
+  .splash-rule {
+    width: 1px; height: 60px;
+    background: linear-gradient(180deg, transparent, var(--gold), transparent);
+    margin-bottom: 48px;
+  }
+
+  .btn-primary {
+    font-family: var(--font-sans);
+    font-size: 10px; font-weight: 500; letter-spacing: .2em;
+    text-transform: uppercase; color: var(--bg);
+    background: linear-gradient(135deg, var(--gold2), var(--gold));
+    border: none; padding: 16px 44px; cursor: pointer;
+    transition: all 0.3s ease;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-primary:hover {
+    background: linear-gradient(135deg, #f0d89a, var(--gold2));
+    transform: translateY(-1px);
+  }
+  .btn-primary:active { transform: scale(0.98); }
+
+  .splash-cred {
+    position: absolute; bottom: 40px;
+    font-size: 10px; letter-spacing: .15em; color: var(--white-dim);
+    text-transform: uppercase;
+  }
+
+  /* ═══════════════════════════════════════
+     SCREEN 1 — QUIZ
+  ═══════════════════════════════════════ */
+  #s-quiz {
+    background: var(--bg);
+  }
+
+  .quiz-header {
+    padding: 52px 32px 28px;
+    display: flex; align-items: center; justify-content: space-between;
+    flex-shrink: 0;
+  }
+
+  .quiz-back {
+    width: 36px; height: 36px;
+    background: none; border: 0.5px solid var(--border);
+    color: var(--gold); font-size: 18px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .quiz-back:hover { background: var(--gold-dim); }
+
+  .quiz-progress-wrap {
+    flex: 1; margin: 0 20px;
+  }
+
+  .quiz-progress-label {
+    font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--white-dim); text-align: right; margin-bottom: 6px;
+  }
+
+  .quiz-progress-bar {
+    height: 1px; background: var(--white-faint);
+    position: relative; overflow: visible;
+  }
+  .quiz-progress-fill {
+    height: 1px; background: linear-gradient(90deg, var(--gold), var(--gold2));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    position: relative;
+  }
+  .quiz-progress-fill::after {
+    content: ''; position: absolute; right: -3px; top: -3px;
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--gold2);
+  }
+
+  .quiz-body {
+    flex: 1; display: flex; flex-direction: column;
+    padding: 0 32px 32px;
+    position: relative;
+  }
+
+  .quiz-step {
+    display: none; flex-direction: column; gap: 0;
+    animation: fadeUp 0.5s ease both;
+  }
+  .quiz-step.visible { display: flex; }
+
+  .quiz-step-num {
+    font-family: var(--font-display);
+    font-size: 80px; font-weight: 300; line-height: 1;
+    color: var(--white-faint); margin-bottom: -16px;
+    pointer-events: none; user-select: none;
+  }
+
+  .quiz-question {
+    font-family: var(--font-display);
+    font-size: clamp(24px, 6vw, 34px);
+    font-weight: 300; line-height: 1.25;
+    color: var(--white); margin-bottom: 8px;
+  }
+
+  .quiz-hint {
+    font-size: 11px; font-weight: 300; letter-spacing: .08em;
+    color: var(--white-dim); margin-bottom: 36px;
+  }
+
+  .quiz-options {
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  .quiz-opt {
+    background: none;
+    border: 0.5px solid var(--border);
+    padding: 18px 20px;
+    cursor: pointer; text-align: left;
+    transition: all 0.25s ease;
+    position: relative; overflow: hidden;
+    display: flex; align-items: center; gap: 16px;
+  }
+  .quiz-opt::before {
+    content: ''; position: absolute; left: 0; top: 0;
+    width: 0; height: 100%;
+    background: var(--gold-dim);
+    transition: width 0.3s ease;
+  }
+  .quiz-opt:hover::before { width: 100%; }
+  .quiz-opt.selected {
+    border-color: var(--gold);
+    background: var(--gold-dim);
+  }
+  .quiz-opt.selected .opt-check { opacity: 1; }
+
+  .opt-check {
+    width: 18px; height: 18px; border: 0.5px solid var(--gold);
+    flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+    opacity: 0; transition: opacity 0.2s;
+    position: relative; z-index: 1;
+  }
+  .opt-check::after {
+    content: ''; width: 8px; height: 8px;
+    background: var(--gold);
+  }
+
+  .opt-text {
+    position: relative; z-index: 1;
+  }
+  .opt-label {
+    font-size: 13px; font-weight: 400; color: var(--white);
+    letter-spacing: .03em; display: block;
+  }
+  .opt-sub {
+    font-size: 10px; font-weight: 300; color: var(--white-dim);
+    letter-spacing: .06em; margin-top: 3px; display: block;
+  }
+
+  .quiz-nav {
+    margin-top: 32px; display: flex; justify-content: flex-end;
+  }
+
+  .btn-next {
+    font-family: var(--font-sans);
+    font-size: 9px; font-weight: 500; letter-spacing: .25em;
+    text-transform: uppercase; color: var(--gold);
+    background: none; border: 0.5px solid var(--gold-line);
+    padding: 14px 32px; cursor: pointer;
+    transition: all 0.25s; opacity: 0.4; pointer-events: none;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .btn-next.ready { opacity: 1; pointer-events: all; }
+  .btn-next.ready:hover {
+    background: var(--gold-dim);
+    border-color: var(--gold);
+  }
+  .btn-next span { font-size: 14px; transition: transform 0.2s; }
+  .btn-next.ready:hover span { transform: translateX(3px); }
+
+  /* ═══════════════════════════════════════
+     SCREEN 2 — LOADING / ANÁLISE
+  ═══════════════════════════════════════ */
+  #s-loading {
+    background: var(--bg);
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+
+  .loading-ring {
+    position: relative; width: 80px; height: 80px; margin-bottom: 40px;
+  }
+  .loading-ring svg {
+    position: absolute; inset: 0;
+    animation: spin 3s linear infinite;
+  }
+  .loading-ring-center {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .loading-dot {
+    width: 6px; height: 6px; background: var(--gold); border-radius: 50%;
+    animation: pulse 1.5s ease-in-out infinite;
+  }
+
+  .loading-phrase {
+    font-family: var(--font-display);
+    font-size: 20px; font-weight: 300; font-style: italic;
+    color: var(--white-dim); max-width: 260px;
+    line-height: 1.5; transition: opacity 0.5s;
+  }
+
+  /* ═══════════════════════════════════════
+     SCREEN 3 — RESULTADO
+  ═══════════════════════════════════════ */
+  #s-result {
+    background: var(--bg);
+  }
+
+  .result-header {
+    padding: 52px 32px 0;
+    flex-shrink: 0;
+  }
+
+  .result-phase-badge {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 0.5px solid var(--gold-line);
+    padding: 6px 14px;
+    font-size: 9px; font-weight: 500; letter-spacing: .22em;
+    text-transform: uppercase; color: var(--gold);
+    margin-bottom: 20px;
+  }
+  .result-phase-badge::before {
+    content: ''; width: 5px; height: 5px;
+    background: var(--gold); border-radius: 50%;
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  .result-title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 8vw, 52px);
+    font-weight: 300; line-height: 1.05;
+    color: var(--white); margin-bottom: 16px;
+  }
+  .result-title em { font-style: italic; color: var(--gold); }
+
+  .result-justif {
+    font-size: 12px; font-weight: 300; letter-spacing: .05em;
+    color: var(--white-dim); line-height: 1.8;
+    max-width: 420px; margin-bottom: 36px;
+    padding-left: 16px;
+    border-left: 1px solid var(--gold-line);
+  }
+
+  .result-products {
+    padding: 0 32px;
+  }
+
+  .products-label {
+    font-size: 9px; letter-spacing: .25em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 16px;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .products-label::after {
+    content: ''; flex: 1; height: 1px;
+    background: linear-gradient(90deg, var(--gold-line), transparent);
+  }
+
+  .product-list {
+    display: flex; flex-direction: column; gap: 10px;
+    margin-bottom: 32px;
+  }
+
+  .product-card {
+    background: var(--bg3);
+    border: 0.5px solid var(--border);
+    padding: 18px 20px;
+    display: flex; align-items: center; gap: 16px;
+    transition: border-color 0.25s;
+    cursor: default;
+  }
+  .product-card:hover { border-color: var(--gold); }
+
+  .product-num {
+    font-family: var(--font-display);
+    font-size: 28px; font-weight: 300; font-style: italic;
+    color: var(--gold); line-height: 1; flex-shrink: 0;
+    width: 28px; text-align: center;
+  }
+
+  .product-info { flex: 1; }
+  .product-name {
+    font-family: var(--font-display);
+    font-size: 16px; font-weight: 400;
+    color: var(--white); margin-bottom: 3px;
+  }
+  .product-func {
+    font-size: 10px; font-weight: 300; letter-spacing: .08em;
+    color: var(--white-dim);
+  }
+
+  .product-price {
+    font-family: var(--font-display);
+    font-size: 15px; font-weight: 300;
+    color: var(--gold); white-space: nowrap;
+  }
+
+  .result-total {
+    padding: 0 32px;
+    margin-bottom: 20px;
+    display: flex; align-items: baseline; justify-content: space-between;
+    padding-top: 20px;
+    border-top: 0.5px solid var(--border);
+  }
+  .total-label {
+    font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--white-dim);
+  }
+  .total-value {
+    font-family: var(--font-display);
+    font-size: 28px; font-weight: 300;
+    color: var(--white);
+  }
+
+  .result-cta {
+    padding: 0 32px 48px;
+    display: flex; flex-direction: column; gap: 12px;
+  }
+
+  .btn-cart {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 10px; font-weight: 500; letter-spacing: .22em;
+    text-transform: uppercase;
+    background: linear-gradient(135deg, var(--gold2), var(--gold));
+    color: var(--bg); border: none; padding: 18px;
+    cursor: pointer; transition: all 0.3s;
+  }
+  .btn-cart:hover {
+    background: linear-gradient(135deg, #f0d89a, var(--gold2));
+    transform: translateY(-1px);
+  }
+  .btn-cart:active { transform: scale(0.99); }
+
+  .btn-wa {
+    width: 100%;
+    font-family: var(--font-sans);
+    font-size: 10px; font-weight: 400; letter-spacing: .15em;
+    text-transform: uppercase;
+    background: none; color: var(--white-dim);
+    border: 0.5px solid var(--border); padding: 15px;
+    cursor: pointer; transition: all 0.25s;
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+  }
+  .btn-wa:hover { border-color: var(--gold-line); color: var(--white); }
+
+  .result-footer {
+    padding: 0 32px 32px;
+    text-align: center;
+    font-size: 9px; letter-spacing: .12em;
+    color: var(--white-faint); text-transform: uppercase;
+  }
+
+  /* ═══════════════════════════════════════
+     SCREEN 4 — CARRINHO
+  ═══════════════════════════════════════ */
+  #s-cart {
+    background: var(--bg);
+  }
+
+  .cart-header {
+    padding: 52px 32px 24px;
+    display: flex; align-items: center; gap: 16px;
+    flex-shrink: 0; border-bottom: 0.5px solid var(--border);
+  }
+
+  .cart-title {
+    font-family: var(--font-display);
+    font-size: 28px; font-weight: 300;
+    color: var(--white); flex: 1;
+  }
+
+  .cart-count {
+    font-size: 10px; letter-spacing: .15em;
+    color: var(--gold); padding: 4px 12px;
+    border: 0.5px solid var(--gold-line);
+  }
+
+  .cart-body {
+    flex: 1; padding: 24px 32px 0; overflow-y: auto;
+  }
+
+  .cart-protocol-tag {
+    display: flex; align-items: center; gap: 10px;
+    margin-bottom: 24px;
+    padding: 12px 16px;
+    background: var(--gold-dim);
+    border-left: 2px solid var(--gold);
+  }
+  .cart-protocol-tag p {
+    font-size: 10px; font-weight: 300; letter-spacing: .1em;
+    color: var(--white-dim);
+  }
+  .cart-protocol-tag strong {
+    font-family: var(--font-display);
+    font-size: 14px; font-weight: 400;
+    color: var(--gold); display: block; margin-bottom: 2px;
+  }
+
+  .cart-items { display: flex; flex-direction: column; gap: 0; }
+
+  .cart-item {
+    display: flex; align-items: center; gap: 16px;
+    padding: 18px 0;
+    border-bottom: 0.5px solid var(--white-faint);
+  }
+
+  .cart-item-bullet {
+    width: 6px; height: 6px; background: var(--gold);
+    border-radius: 50%; flex-shrink: 0;
+  }
+
+  .cart-item-info { flex: 1; }
+  .cart-item-name {
+    font-family: var(--font-display);
+    font-size: 15px; font-weight: 400;
+    color: var(--white); margin-bottom: 3px;
+  }
+  .cart-item-desc {
+    font-size: 10px; color: var(--white-dim); letter-spacing: .05em;
+  }
+
+  .cart-item-qty {
+    display: flex; align-items: center; gap: 10px;
+  }
+  .qty-btn {
+    width: 26px; height: 26px;
+    background: none; border: 0.5px solid var(--border);
+    color: var(--gold); font-size: 14px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.2s;
+  }
+  .qty-btn:hover { background: var(--gold-dim); }
+  .qty-val {
+    font-family: var(--font-display);
+    font-size: 16px; color: var(--white); min-width: 20px; text-align: center;
+  }
+
+  .cart-item-price {
+    font-family: var(--font-display);
+    font-size: 15px; color: var(--gold); min-width: 64px; text-align: right;
+  }
+
+  .cart-summary {
+    padding: 24px 32px;
+    border-top: 0.5px solid var(--border);
+    flex-shrink: 0;
+  }
+
+  .summary-line {
+    display: flex; justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 11px; color: var(--white-dim); letter-spacing: .05em;
+  }
+  .summary-total {
+    display: flex; justify-content: space-between;
+    align-items: baseline;
+    padding-top: 14px; margin-top: 8px;
+    border-top: 0.5px solid var(--border);
+  }
+  .summary-total span:first-child {
+    font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+    color: var(--white-dim);
+  }
+  .summary-total span:last-child {
+    font-family: var(--font-display);
+    font-size: 30px; font-weight: 300; color: var(--white);
+  }
+
+  .cart-actions {
+    padding: 16px 32px 40px;
+    display: flex; flex-direction: column; gap: 10px;
+  }
+
+  /* ═══════════════════════════════════════
+     SCREEN 5 — CONFIRMAÇÃO
+  ═══════════════════════════════════════ */
+  #s-confirm {
+    background: var(--bg);
+    align-items: center; justify-content: center;
+    text-align: center;
+  }
+
+  .confirm-icon {
+    width: 64px; height: 64px;
+    border: 0.5px solid var(--gold);
+    display: flex; align-items: center; justify-content: center;
+    margin: 0 auto 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .confirm-checkmark {
+    width: 22px; height: 12px;
+    border-bottom: 1px solid var(--gold);
+    border-left: 1px solid var(--gold);
+    transform: rotate(-45deg) translate(2px, -3px);
+    animation: drawCheck 0.4s 0.6s ease both;
+    opacity: 0;
+  }
+
+  .confirm-title {
+    font-family: var(--font-display);
+    font-size: clamp(28px, 7vw, 44px);
+    font-weight: 300; color: var(--white);
+    line-height: 1.1; margin-bottom: 12px;
+    animation: fadeUp 0.6s 0.2s ease both;
+    opacity: 0;
+  }
+  .confirm-title em { font-style: italic; color: var(--gold); }
+
+  .confirm-sub {
+    font-size: 12px; font-weight: 300; color: var(--white-dim);
+    letter-spacing: .05em; max-width: 280px;
+    line-height: 1.8; margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.4s ease both; opacity: 0;
+  }
+
+  .confirm-code {
+    font-family: var(--font-display);
+    font-size: 11px; letter-spacing: .35em;
+    color: var(--gold); margin-bottom: 48px;
+    animation: fadeUp 0.6s 0.5s ease both; opacity: 0;
+  }
+
+  .confirm-actions {
+    display: flex; flex-direction: column; gap: 12px;
+    width: 100%; padding: 0 40px;
+    animation: fadeUp 0.6s 0.6s ease both; opacity: 0;
+  }
+
+  /* ═══════════════════════════════════════
+     ANIMATIONS
+  ═══════════════════════════════════════ */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.85); }
+  }
+  @keyframes drawCheck {
+    from { opacity: 0; width: 0; }
+    to   { opacity: 1; width: 22px; }
+  }
+
+</style>
+</head>
+<body>
+
+<div id="app">
+
+  <!-- ══════════ SCREEN 0: SPLASH ══════════ -->
+  <div id="s-splash" class="screen active">
+    <div class="splash-bg"></div>
+    <div class="splash-content">
+      <div class="splash-roman">I · São Paulo · MMXXVI</div>
+      <div class="splash-logo">Casa <em>Ritual</em></div>
+      <div class="splash-sub">Maison de rituais capilares</div>
+      <div class="splash-rule"></div>
+      <button class="btn-primary" onclick="goTo('s-quiz')">
+        Descobrir meu protocolo
+      </button>
+    </div>
+    <div class="splash-cred">Desenvolvido ao lado da Dra. Amanda · Transplante capilar</div>
+  </div>
+
+  <!-- ══════════ SCREEN 1: QUIZ ══════════ -->
+  <div id="s-quiz" class="screen">
+    <div class="quiz-header">
+      <button class="quiz-back" onclick="quizBack()">‹</button>
+      <div class="quiz-progress-wrap">
+        <div class="quiz-progress-label" id="progress-label">1 de 5</div>
+        <div class="quiz-progress-bar">
+          <div class="quiz-progress-fill" id="progress-fill" style="width:20%"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quiz-body">
+
+      <!-- Q1 -->
+      <div class="quiz-step visible" id="q-0">
+        <div class="quiz-step-num">01</div>
+        <div class="quiz-question">Qual é a sua situação capilar atual?</div>
+        <div class="quiz-hint">Selecione a que melhor descreve seu momento</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectOpt(this,0,0)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Planejando cirurgia de transplante</span>
+              <span class="opt-sub">Procedimento agendado nos próximos 60 dias</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,0,1)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Pós-cirurgia recente</span>
+              <span class="opt-sub">Realizada há menos de 90 dias</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,0,2)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Em fase de manutenção</span>
+              <span class="opt-sub">Cirurgia realizada há mais de 90 dias</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,0,3)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Cuidado preventivo</span>
+              <span class="opt-sub">Sem cirurgia, buscando protocolo de fortalecimento</span>
+            </div>
+          </button>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-next" id="btn-next-0" onclick="quizNext(1)">
+            Continuar <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q2 -->
+      <div class="quiz-step" id="q-1">
+        <div class="quiz-step-num">02</div>
+        <div class="quiz-question">Como você descreveria seus fios?</div>
+        <div class="quiz-hint">Textura e comportamento natural</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectOpt(this,1,0)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Lisos e finos</span>
+              <span class="opt-sub">Tendem a ficar oleosos com facilidade</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,1,1)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Lisos e grossos</span>
+              <span class="opt-sub">Volume natural, resistentes</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,1,2)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Ondulados</span>
+              <span class="opt-sub">Levemente cacheados, especialmente na umidade</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,1,3)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Crespos ou cacheados</span>
+              <span class="opt-sub">Alta porosidade, precisam de hidratação intensa</span>
+            </div>
+          </button>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-next" id="btn-next-1" onclick="quizNext(2)">
+            Continuar <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q3 -->
+      <div class="quiz-step" id="q-2">
+        <div class="quiz-step-num">03</div>
+        <div class="quiz-question">Qual é sua principal queixa capilar?</div>
+        <div class="quiz-hint">O que mais incomoda no momento</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectOpt(this,2,0)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Queda acima do normal</span>
+              <span class="opt-sub">Perda visível ao lavar ou escovar</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,2,1)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Couro cabeludo sensível</span>
+              <span class="opt-sub">Coceira, ressecamento ou irritação</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,2,2)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Falta de densidade</span>
+              <span class="opt-sub">Fios finos, sem volume ou brilho</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,2,3)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Manutenção pós-cirurgia</span>
+              <span class="opt-sub">Consolidar resultado do transplante</span>
+            </div>
+          </button>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-next" id="btn-next-2" onclick="quizNext(3)">
+            Continuar <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q4 -->
+      <div class="quiz-step" id="q-3">
+        <div class="quiz-step-num">04</div>
+        <div class="quiz-question">Qual é sua rotina atual de cuidados?</div>
+        <div class="quiz-hint">Com que frequência dedica tempo ao cabelo</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectOpt(this,3,0)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Nenhuma rotina específica</span>
+              <span class="opt-sub">Shampoo convencional, sem produtos especiais</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,3,1)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Rotina básica</span>
+              <span class="opt-sub">Shampoo + algum produto ocasionalmente</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,3,2)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Rotina estruturada</span>
+              <span class="opt-sub">Shampoo, condicionador e tratamento semanal</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,3,3)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Protocolo clínico ativo</span>
+              <span class="opt-sub">Seguindo orientação médica com produtos específicos</span>
+            </div>
+          </button>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-next" id="btn-next-3" onclick="quizNext(4)">
+            Continuar <span>→</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Q5 -->
+      <div class="quiz-step" id="q-4">
+        <div class="quiz-step-num">05</div>
+        <div class="quiz-question">Qual resultado você busca em 90 dias?</div>
+        <div class="quiz-hint">Seu objetivo principal com o protocolo</div>
+        <div class="quiz-options">
+          <button class="quiz-opt" onclick="selectOpt(this,4,0)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Máxima ancoragem dos folículos</span>
+              <span class="opt-sub">Consolidar resultado cirúrgico</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,4,1)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Densidade e volume visível</span>
+              <span class="opt-sub">Fios mais cheios e com presença</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,4,2)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Couro cabeludo saudável</span>
+              <span class="opt-sub">Base equilibrada para resultado duradouro</span>
+            </div>
+          </button>
+          <button class="quiz-opt" onclick="selectOpt(this,4,3)">
+            <div class="opt-check"></div>
+            <div class="opt-text">
+              <span class="opt-label">Resultado completo e sustentado</span>
+              <span class="opt-sub">Protocolo total — ancoragem, brilho e manutenção</span>
+            </div>
+          </button>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-next" id="btn-next-4" onclick="runAnalysis()">
+            Analisar meu perfil <span>→</span>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- end quiz-body -->
+  </div>
+
+  <!-- ══════════ SCREEN 2: LOADING ══════════ -->
+  <div id="s-loading" class="screen">
+    <div class="loading-ring">
+      <svg viewBox="0 0 80 80" width="80" height="80">
+        <circle cx="40" cy="40" r="34"
+          fill="none" stroke="rgba(201,169,110,0.15)" stroke-width="0.5"/>
+        <circle cx="40" cy="40" r="34"
+          fill="none" stroke="url(#gold-grad)" stroke-width="0.8"
+          stroke-dasharray="50 164" stroke-linecap="round"/>
+        <defs>
+          <linearGradient id="gold-grad" gradientTransform="rotate(90)">
+            <stop offset="0%" stop-color="#C9A96E"/>
+            <stop offset="100%" stop-color="transparent"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div class="loading-ring-center">
+        <div class="loading-dot"></div>
+      </div>
+    </div>
+    <div class="loading-phrase" id="loading-phrase">
+      Analisando seu perfil capilar...
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 3: RESULTADO ══════════ -->
+  <div id="s-result" class="screen">
+    <div class="result-header">
+      <div class="result-phase-badge" id="result-phase">Fase 02 — Pós-implante</div>
+      <div class="result-title" id="result-title">Protocolo de <em>Ancoragem</em><br>Folicular</div>
+      <div class="result-justif" id="result-justif">
+        Com base no seu perfil, este protocolo foi desenvolvido para maximizar a ancoragem dos folículos recém-implantados nos primeiros 90 dias críticos — fase determinante para a densidade final.
+      </div>
+    </div>
+
+    <div class="result-products">
+      <div class="products-label">Mix recomendado</div>
+      <div class="product-list" id="product-list"></div>
+    </div>
+
+    <div class="result-total" id="result-total-wrap">
+      <span class="total-label">Protocolo completo</span>
+      <span class="total-value" id="result-total-val">R$ 0</span>
+    </div>
+
+    <div class="result-cta">
+      <button class="btn-cart" onclick="goToCart()">
+        Iniciar meu ritual — adicionar ao carrinho
+      </button>
+      <button class="btn-wa" onclick="openWhatsApp()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" opacity="0.7">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.139.562 4.144 1.541 5.878L0 24l6.305-1.528A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.808 9.808 0 01-5.032-1.387l-.361-.214-3.741.907.946-3.618-.234-.374A9.791 9.791 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/>
+        </svg>
+        Falar com concierge
+      </button>
+    </div>
+
+    <div class="result-footer">
+      Formulado ao lado da Dra. Amanda · Transplante capilar · São Paulo
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 4: CARRINHO ══════════ -->
+  <div id="s-cart" class="screen">
+    <div class="cart-header">
+      <button class="quiz-back" onclick="goTo('s-result')">‹</button>
+      <div class="cart-title">Sacola</div>
+      <div class="cart-count" id="cart-count-badge">3 itens</div>
+    </div>
+
+    <div class="cart-body">
+      <div class="cart-protocol-tag">
+        <div>
+          <strong id="cart-protocol-name">Protocolo de Ancoragem Folicular</strong>
+          <p id="cart-protocol-phase">Fase 02 — Pós-implante · Curadoria Casa Ritual</p>
+        </div>
+      </div>
+      <div class="cart-items" id="cart-items-list"></div>
+    </div>
+
+    <div class="cart-summary">
+      <div class="summary-line"><span>Subtotal</span><span id="cart-subtotal">R$ 0</span></div>
+      <div class="summary-line"><span>Entrega por concierge</span><span style="color: var(--gold)">Inclusa</span></div>
+      <div class="summary-total">
+        <span>Total</span>
+        <span id="cart-total">R$ 0</span>
+      </div>
+    </div>
+
+    <div class="cart-actions">
+      <button class="btn-cart" onclick="finalizeOrder()">
+        Finalizar pedido
+      </button>
+      <button class="btn-wa" onclick="openWhatsApp()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" opacity="0.7">
+          <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/>
+          <path d="M12 0C5.373 0 0 5.373 0 12c0 2.139.562 4.144 1.541 5.878L0 24l6.305-1.528A11.94 11.94 0 0012 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.818a9.808 9.808 0 01-5.032-1.387l-.361-.214-3.741.907.946-3.618-.234-.374A9.791 9.791 0 012.182 12C2.182 6.57 6.57 2.182 12 2.182S21.818 6.57 21.818 12 17.43 21.818 12 21.818z"/>
+        </svg>
+        Comprar via WhatsApp
+      </button>
+    </div>
+  </div>
+
+  <!-- ══════════ SCREEN 5: CONFIRMAÇÃO ══════════ -->
+  <div id="s-confirm" class="screen">
+    <div class="confirm-icon">
+      <div class="confirm-checkmark"></div>
+    </div>
+    <div class="confirm-title">Ritual <em>iniciado.</em></div>
+    <div class="confirm-sub">
+      Seu protocolo foi registrado. Nossa equipe de concierge entrará em contato para confirmar a entrega em São Paulo.
+    </div>
+    <div class="confirm-code" id="confirm-code">Protocolo · #CR-0001</div>
+    <div class="confirm-actions">
+      <button class="btn-wa" onclick="openWhatsApp()" style="width:100%">
+        Acompanhar pelo WhatsApp
+      </button>
+      <button class="btn-next ready" style="justify-content:center; width:100%; margin-top:4px;" onclick="goTo('s-splash')">
+        Voltar ao início <span>→</span>
+      </button>
+    </div>
+  </div>
+
+</div><!-- end #app -->
+
+<script>
+// ═══════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════
+const answers = [null, null, null, null, null];
+
+// ═══════════════════════════════════════════
+// PRODUCTS CATALOG
+// ═══════════════════════════════════════════
+const PRODUCTS = {
+  serum:       { name: 'Ritual de Ancoragem Folicular', func: 'Soro noturno · Íris fresca & cedro',       price: 390 },
+  shampoo:     { name: 'Ritual de Consolidação Diária', func: 'Shampoo delicado · Flor de laranjeira',    price: 280 },
+  conditioner: { name: 'Ritual de Barreira & Brilho',   func: 'Ceramidas & óleo de camélia',             price: 310 },
+  kit:         { name: 'Protocolo Casa Ritual',          func: 'Kit completo · Caixa numerada · Entrega pessoal', price: 890 },
+};
+
+// ═══════════════════════════════════════════
+// RECOMMENDATION ENGINE
+// ═══════════════════════════════════════════
+function buildProtocol() {
+  const situation = answers[0]; // 0=pre, 1=pos, 2=manut, 3=prevent
+  const queixa    = answers[2]; // 0=queda, 1=sensivel, 2=densidade, 3=pos-cirurgia
+  const objetivo  = answers[4]; // 0=ancoragem, 1=volume, 2=couro, 3=completo
+
+  // Phase determination
+  let phase, phaseName, title, justif, items;
+
+  if (situation === 0) {
+    // Pré-implante
+    phase = 'Fase 01 — Pré-implante';
+    phaseName = 'Fase 01 — Pré-implante';
+    title = 'Protocolo de <em>Preparação</em><br>Clínica';
+    justif = 'Seu couro cabeludo precisa estar em condição ótima antes do implante. Este protocolo prepara o tecido folicular, equilibra o microbioma capilar e cria o ambiente ideal para receber os novos folículos com máxima taxa de ancoragem.';
+    items = ['shampoo', 'serum'];
+  } else if (situation === 1 || answers[2] === 3) {
+    // Pós-implante
+    phase = 'Fase 02 — Pós-implante';
+    phaseName = 'Fase 02 — Pós-implante';
+    if (objetivo === 3) {
+      title = 'Protocolo <em>Completo</em><br>Casa Ritual';
+      justif = 'Para um resultado cirúrgico de alto padrão, o protocolo completo oferece cobertura total: ancoragem nos primeiros 90 dias, barreira contra agressores urbanos e consolidação diária — os três gestos que determinam a densidade final.';
+      items = ['kit'];
+    } else {
+      title = 'Protocolo de <em>Ancoragem</em><br>Folicular';
+      justif = 'Os primeiros 90 dias após o transplante são determinantes para a densidade final. Este protocolo age nos três vetores críticos: ancoragem do folículo, barreira anti-inflamatória e limpeza sem agressão ao tecido recém-operado.';
+      items = ['serum', 'shampoo', 'conditioner'];
+    }
+  } else if (situation === 2) {
+    // Manutenção
+    phase = 'Fase 03 — Manutenção';
+    phaseName = 'Fase 03 — Manutenção';
+    if (objetivo === 1) {
+      title = 'Protocolo de <em>Densidade</em><br>& Volume';
+      justif = 'Com o folículo já ancorado, é hora de trabalhar densidade e brilho. Dois passos, três vezes por semana — performance acumulada sem complexidade. Resultado mensurável em 60 dias de uso consistente.';
+      items = ['shampoo', 'conditioner'];
+    } else {
+      title = 'Protocolo de <em>Manutenção</em><br>Continuada';
+      justif = 'O folículo ancorou. Agora é consistência. Este protocolo de manutenção sustenta o resultado cirúrgico com performance acumulada — ingredientes ativos de liberação lenta que agem em 8h de uso noturno.';
+      items = ['shampoo', 'conditioner', 'serum'];
+    }
+  } else {
+    // Preventivo
+    phase = 'Protocolo Preventivo';
+    phaseName = 'Protocolo Preventivo';
+    title = 'Protocolo de <em>Fortalecimento</em><br>Folicular';
+    justif = 'Antes de qualquer intervenção, um folículo saudável responde melhor ao tratamento. Este protocolo de fortalecimento preventivo utiliza bioativos de liberação controlada para densificar os fios existentes e preparar o terreno capilar.';
+    items = ['shampoo', 'serum'];
+  }
+
+  // Override for complete objective
+  if (objetivo === 3 && situation !== 0) {
+    items = ['kit'];
+    title = 'Protocolo <em>Completo</em><br>Casa Ritual';
+    justif = 'Para um resultado de alto padrão, o protocolo completo oferece cobertura total: os três gestos da Casa Ritual em caixa numerada com entrega pessoal — a experiência mais completa que formulamos.';
+  }
+
+  return { phase, phaseName, title, justif, items };
+}
+
+// ═══════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════
+function goTo(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.getElementById(id);
+  if (target) target.classList.add('active');
+}
+
+// ═══════════════════════════════════════════
+// QUIZ LOGIC
+// ═══════════════════════════════════════════
+let currentStep = 0;
+
+function quizBack() {
+  if (currentStep === 0) {
+    goTo('s-splash'); return;
+  }
+  showStep(currentStep - 1);
+}
+
+function showStep(n) {
+  document.querySelectorAll('.quiz-step').forEach((s,i) => {
+    s.classList.toggle('visible', i === n);
+  });
+  currentStep = n;
+  const pct = ((n + 1) / 5) * 100;
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-label').textContent = (n + 1) + ' de 5';
+}
+
+function selectOpt(el, step, val) {
+  const container = el.closest('.quiz-options');
+  container.querySelectorAll('.quiz-opt').forEach(o => o.classList.remove('selected'));
+  el.classList.add('selected');
+  answers[step] = val;
+  const btn = document.getElementById('btn-next-' + step);
+  if (btn) btn.classList.add('ready');
+}
+
+function quizNext(nextStep) {
+  if (answers[currentStep] === null) return;
+  showStep(nextStep);
+  // Scroll to top of quiz body
+  document.querySelector('.quiz-body').scrollTop = 0;
+}
+
+// ═══════════════════════════════════════════
+// ANALYSIS & RESULT
+// ═══════════════════════════════════════════
+const loadingPhrases = [
+  'Mapeando seu perfil folicular...',
+  'Cruzando com dados clínicos da Dra. Amanda...',
+  'Selecionando os ativos ideais...',
+  'Compondo seu protocolo...',
+];
+
+function runAnalysis() {
+  if (answers[4] === null) return;
+  goTo('s-loading');
+
+  let pi = 0;
+  const phraseEl = document.getElementById('loading-phrase');
+  phraseEl.textContent = loadingPhrases[0];
+
+  const interval = setInterval(() => {
+    pi++;
+    if (pi < loadingPhrases.length) {
+      phraseEl.style.opacity = '0';
+      setTimeout(() => {
+        phraseEl.textContent = loadingPhrases[pi];
+        phraseEl.style.opacity = '1';
+      }, 300);
+    }
+  }, 700);
+
+  setTimeout(() => {
+    clearInterval(interval);
+    renderResult();
+    goTo('s-result');
+  }, 3000);
+}
+
+function renderResult() {
+  const proto = buildProtocol();
+
+  // Phase badge
+  document.getElementById('result-phase').textContent = proto.phaseName;
+
+  // Title (has italic tag)
+  document.getElementById('result-title').innerHTML = proto.title;
+
+  // Justif
+  document.getElementById('result-justif').textContent = proto.justif;
+
+  // Products
+  const list = document.getElementById('product-list');
+  list.innerHTML = '';
+  let total = 0;
+
+  proto.items.forEach((key, i) => {
+    const p = PRODUCTS[key];
+    total += p.price;
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML = `
+      <div class="product-num">${toRoman(i + 1)}</div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-func">${p.func}</div>
+      </div>
+      <div class="product-price">R$ ${p.price.toLocaleString('pt-BR')}</div>
+    `;
+    list.appendChild(card);
+  });
+
+  document.getElementById('result-total-val').textContent = 'R$ ' + total.toLocaleString('pt-BR');
+
+  // Store for cart
+  window._currentProto = proto;
+  window._currentTotal = total;
+}
+
+function toRoman(n) {
+  return ['I','II','III','IV','V'][n - 1] || n;
+}
+
+// ═══════════════════════════════════════════
+// CART
+// ═══════════════════════════════════════════
+const quantities = {};
+
+function goToCart() {
+  const proto = window._currentProto;
+  if (!proto) return;
+
+  // Init quantities
+  proto.items.forEach(k => { quantities[k] = 1; });
+
+  // Set protocol info
+  document.getElementById('cart-protocol-name').innerHTML =
+    proto.title.replace(/<em>(.*?)<\/em>/g, '$1').replace(/<br>/g, ' ');
+  document.getElementById('cart-protocol-phase').textContent =
+    proto.phaseName + ' · Curadoria Casa Ritual';
+
+  renderCart();
+  goTo('s-cart');
+}
+
+function renderCart() {
+  const proto = window._currentProto;
+  const list = document.getElementById('cart-items-list');
+  list.innerHTML = '';
+
+  let subtotal = 0;
+  let count = 0;
+
+  proto.items.forEach(key => {
+    const p = PRODUCTS[key];
+    const qty = quantities[key] || 1;
+    const lineTotal = p.price * qty;
+    subtotal += lineTotal;
+    count += qty;
+
+    const item = document.createElement('div');
+    item.className = 'cart-item';
+    item.innerHTML = `
+      <div class="cart-item-bullet"></div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${p.name}</div>
+        <div class="cart-item-desc">${p.func}</div>
+      </div>
+      <div class="cart-item-qty">
+        <button class="qty-btn" onclick="changeQty('${key}', -1)">−</button>
+        <span class="qty-val" id="qty-${key}">${qty}</span>
+        <button class="qty-btn" onclick="changeQty('${key}', 1)">+</button>
+      </div>
+      <div class="cart-item-price" id="price-${key}">R$ ${lineTotal.toLocaleString('pt-BR')}</div>
+    `;
+    list.appendChild(item);
+  });
+
+  document.getElementById('cart-count-badge').textContent = count + (count === 1 ? ' item' : ' itens');
+  document.getElementById('cart-subtotal').textContent = 'R$ ' + subtotal.toLocaleString('pt-BR');
+  document.getElementById('cart-total').textContent = 'R$ ' + subtotal.toLocaleString('pt-BR');
+}
+
+function changeQty(key, delta) {
+  quantities[key] = Math.max(1, (quantities[key] || 1) + delta);
+  renderCart();
+}
+
+// ═══════════════════════════════════════════
+// CHECKOUT
+// ═══════════════════════════════════════════
+function finalizeOrder() {
+  const code = 'CR-' + String(Math.floor(Math.random() * 9000) + 1000);
+  document.getElementById('confirm-code').textContent = 'Protocolo · #' + code;
+  goTo('s-confirm');
+}
+
+function openWhatsApp() {
+  const proto = window._currentProto;
+  const total = window._currentTotal;
+  if (!proto) {
+    window.open('https://wa.me/5511000000000', '_blank');
+    return;
+  }
+  const prodList = proto.items.map(k => '• ' + PRODUCTS[k].name).join('\n');
+  const msg = encodeURIComponent(
+    `Olá, Casa Ritual!\n\nAcabei de concluir meu diagnóstico capilar e gostaria de adquirir:\n\n${prodList}\n\n*Protocolo:* ${proto.phaseName}\n*Total:* R$ ${total.toLocaleString('pt-BR')}\n\nPoderia confirmar disponibilidade e entrega?`
+  );
+  window.open('https://wa.me/5511000000000?text=' + msg, '_blank');
+}
+</script>
+
+</body>
+</html>
